@@ -1,13 +1,715 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mynews</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8f6f2">
+<title>Morning Mobility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f8f6f2;
+    --warm-white: #fffefb;
+    --ink: #1a1814;
+    --ink-soft: #4a4540;
+    --ink-muted: #9a9590;
+    --accent: #c8512a;
+    --accent-light: #f5ede8;
+    --skate: #2a6496;
+    --skate-light: #e8f0f7;
+    --run: #4a7c59;
+    --run-light: #eaf2ec;
+    --border: #e8e4de;
+    --shadow: 0 1px 3px rgba(26,24,20,0.08);
+    --shadow-md: 0 4px 16px rgba(26,24,20,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .app-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+  }
+  .today-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .day-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .day-tag.skate { background: var(--skate-light); color: var(--skate); }
+  .day-tag.run { background: var(--run-light); color: var(--run); }
+  .day-tag.rest { background: var(--border); color: var(--ink-muted); }
+
+  .nav {
+    display: flex;
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    gap: 0;
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .nav-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .content {
+    padding: 20px 20px 100px;
+  }
+
+  .week-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .day-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .day-card:active { transform: scale(0.99); }
+  .day-card.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .day-card-left { display: flex; flex-direction: column; gap: 4px; }
+  .day-name { font-family: 'DM Serif Display', serif; font-size: 18px; }
+  .day-desc { font-size: 12px; color: var(--ink-muted); font-weight: 300; }
+  .day-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .badge-skate { background: var(--skate-light); color: var(--skate); }
+  .badge-run { background: var(--run-light); color: var(--run); }
+  .badge-rest { background: var(--border); color: var(--ink-muted); }
+  .badge-daily { background: var(--accent-light); color: var(--accent); }
+
+  .routine-header { margin-bottom: 20px; }
+  .routine-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+  .routine-meta {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 20px 0 10px;
+  }
+
+  .exercise-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .exercise-card.completed { opacity: 0.5; }
+  .exercise-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .exercise-top {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .exercise-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .exercise-card.completed .exercise-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .exercise-info { flex: 1; }
+  .exercise-name {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .exercise-detail {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+  .exercise-chevron {
+    color: var(--ink-muted);
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+  .exercise-card.open .exercise-chevron { transform: rotate(90deg); }
+
+  .exercise-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .exercise-card.open .exercise-body { display: block; }
+
+  .video-container {
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 10px;
+    background: var(--ink);
+    aspect-ratio: 16/9;
+  }
+  .video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+  .cue-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .cue-list li {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .cue-list li::before {
+    content: '\2014';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 1px;
+  }
+
+  .timer-section {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .timer-display {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--accent);
+    min-width: 80px;
+  }
+  .timer-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .timer-btn.start { background: var(--accent); color: white; }
+  .timer-btn.reset { background: var(--border); color: var(--ink-soft); }
+  .timer-btn:active { transform: scale(0.97); }
+
+  .done-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .done-btn.marked { background: var(--accent); color: white; border-color: var(--accent); }
+  .done-btn:active { transform: scale(0.98); }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin: 16px 0 0;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  .start-routine-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: all 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .start-routine-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 16px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .about-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .about-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+  .about-card p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="app-name">Morning Mobility</span>
+    <span class="today-label" id="dateLabel"></span>
+  </div>
+  <div id="dayTagWrap"></div>
+</div>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="showTab('today')">Today</button>
+  <button class="nav-tab" onclick="showTab('week')">Week</button>
+  <button class="nav-tab" onclick="showTab('about')">Why</button>
+</nav>
+
+<div class="content">
+
+  <!-- TODAY VIEW -->
+  <div id="tab-today" class="view active">
+    <div id="todayContent"></div>
+  </div>
+
+  <!-- WEEK VIEW -->
+  <div id="tab-week" class="view">
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <!-- ABOUT VIEW -->
+  <div id="tab-about" class="view">
+    <div class="about-card">
+      <h3>Why this routine?</h3>
+      <p>Hockey + sitting = tight hip flexors and a shortened psoas. This causes knee pain, lower back issues, and reduced stride power over time. This routine targets the root cause, not just the symptoms.</p>
+    </div>
+    <div class="about-card">
+      <h3>The psoas muscle</h3>
+      <p>The psoas connects your spine to your legs and is the most important muscle you've probably never trained. When it shortens from sitting or skating in a crouched position, everything else compensates. The daily routine here addresses this directly.</p>
+    </div>
+    <div class="about-card">
+      <h3>How to use this</h3>
+      <p>Open each exercise, watch the video, then use the timer. Tap "Done" when finished. Dynamic exercises (before skating/running) warm the tissue. Static stretches (after) lengthen it. Both matter. Consistency over weeks beats intensity in one session.</p>
+    </div>
+    <div class="about-card">
+      <h3>Sequence matters</h3>
+      <p>The exercises are ordered intentionally — dynamic movements before static holds. Don't skip ahead. The muscle needs to be warmed before it can be lengthened effectively.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// DATA
+const SKATE_DAYS = [2, 4];
+const RUN_DAYS = [6, 0];
+
+const exercises = {
+  daily: [
+    {
+      id: 'd1', name: '90/90 Hip Stretch', detail: '60\u201390 sec each side', seconds: 90, videoId: 'v4q8RHWcBvE',
+      cues: ['Sit with front shin parallel, back shin at 90\u00b0 behind you','Stay tall \u2014 don\'t let your chest collapse forward','Feel the stretch in the outer hip of the front leg','Switch sides and repeat']
+    },
+    {
+      id: 'd2', name: 'Couch Stretch', detail: '60\u201390 sec each side', seconds: 90, videoId: 'HeRCFDal5rg',
+      cues: ['Kneel with one foot up on the wall or couch behind you','Drive your hips forward gently \u2014 don\'t arch your back','You should feel it deep in the front of the back hip/thigh','Squeeze your glute on the back leg to deepen it']
+    },
+    {
+      id: 'd3', name: 'Dead Bug', detail: '3 \u00d7 8 reps', seconds: null, videoId: 'g_BYB0R-4Ws',
+      cues: ['Lie on your back, arms up, knees at 90\u00b0 over hips','Press your lower back INTO the floor \u2014 keep it there','Slowly lower opposite arm and leg without losing back contact','Control the movement \u2014 slow is better than fast']
+    },
+    {
+      id: 'd4', name: 'Glute Bridge', detail: '3 \u00d7 12 reps', seconds: null, videoId: 'OUgsJ8-Vi0E',
+      cues: ['Feet flat, hip-width apart, knees at 90\u00b0','Push through your heels \u2014 not your toes','Squeeze your glutes hard at the top, hold 2 seconds','Lower slowly \u2014 don\'t just drop']
+    }
+  ],
+  preskate: [
+    {
+      id: 'ps1', name: 'Leg Swings', detail: '10 reps each direction, each leg', seconds: null, videoId: 'tKIdBzqsVKM',
+      cues: ['Hold a wall for balance','Front-to-back first, then side-to-side','Let the leg swing freely \u2014 don\'t force the range','Gradually increase the arc as you warm up']
+    },
+    {
+      id: 'ps2', name: 'Hip Circles', detail: '10 reps each direction', seconds: null, videoId: 'mKLx9okH0oA',
+      cues: ['Stand on one leg, draw big circles with the raised knee','Go slow and controlled, maximize the circle size','Both clockwise and counter-clockwise','Keep your upper body still']
+    },
+    {
+      id: 'ps3', name: 'Walking Lunges with Rotation', detail: '10 steps total', seconds: null, videoId: 'L8fvypPrzzs',
+      cues: ['Step forward into a lunge, then rotate your torso toward the front leg','Keep your front knee over your foot \u2014 not caving in','Rotate from your core, not just your arms','Alternate legs with each step']
+    },
+    {
+      id: 'ps4', name: 'Lateral Band Walks', detail: '10 steps each direction', seconds: null, videoId: 'k6JGMbXkgW4',
+      cues: ['Slight squat position, feet shoulder-width, toes forward','Step sideways \u2014 don\'t let your feet come together','Keep tension the whole time, don\'t stand up straight','No band? Do bodyweight \u2014 same position, same benefit']
+    }
+  ],
+  postskate: [
+    {
+      id: 'pk1', name: 'Pigeon Pose', detail: '90 sec each side', seconds: 90, videoId: 'fPyPmrcNlac',
+      cues: ['Front shin roughly parallel to the front of your mat','Sink your hips toward the floor \u2014 use a block/pillow if needed','Fold forward over the front leg to deepen','Breathe into the tightness \u2014 it should ease after 30 seconds']
+    },
+    {
+      id: 'pk2', name: 'Supine Figure-4 (Lying Psoas Release)', detail: '60 sec each side', seconds: 60, videoId: 'n0RcFlzGgF8',
+      cues: ['Lie on your back, cross one ankle over the opposite knee','Pull both legs toward your chest gently','Feel it in the outer hip and glute of the crossed leg','Let gravity do the work \u2014 don\'t force it']
+    },
+    {
+      id: 'pk3', name: 'Child\'s Pose with Lateral Reach', detail: '60 sec each side', seconds: 60, videoId: 'eqVMAPM00GM',
+      cues: ['Start in regular child\'s pose, arms extended','Walk both hands to one side and hold','Feel the stretch along the side of your back and lat','Take 5 slow deep breaths, then switch sides']
+    }
+  ],
+  prerun: [
+    {
+      id: 'pr1', name: 'Leg Swings', detail: '10 reps each direction, each leg', seconds: null, videoId: 'tKIdBzqsVKM',
+      cues: ['Front-to-back loosens the hip flexors for running stride','Side-to-side opens the inner thigh \u2014 important for runners','Let momentum build naturally over 10 reps','Do this right before you step out the door']
+    },
+    {
+      id: 'pr2', name: 'Hip Circles', detail: '10 reps each direction', seconds: null, videoId: 'mKLx9okH0oA',
+      cues: ['Draw the biggest circles you can with your knee','Loosens the hip joint before impact from running','Both directions, both legs']
+    },
+    {
+      id: 'pr3', name: 'Walking Lunges with Rotation', detail: '10 steps total', seconds: null, videoId: 'L8fvypPrzzs',
+      cues: ['Activates glutes and hip flexors in the running pattern','The rotation prepares your thoracic spine','Exaggerate the reach across your body']
+    }
+  ],
+  postrun: [
+    {
+      id: 'prun1', name: 'Couch Stretch', detail: '90 sec each side', seconds: 90, videoId: 'HeRCFDal5rg',
+      cues: ['Running shortens the hip flexors \u2014 this is the best counter-stretch','Hip forward, glute squeezed, chest tall','Don\'t rush \u2014 the first 30 seconds is just the muscle letting go']
+    },
+    {
+      id: 'prun2', name: 'Pigeon Pose', detail: '90 sec each side', seconds: 90, videoId: 'fPyPmrcNlac',
+      cues: ['Runners need this for IT band and piriformis','Fold forward to increase the intensity','Use a block or folded towel under the hip if needed']
+    },
+    {
+      id: 'prun3', name: 'Supine Figure-4', detail: '60 sec each side', seconds: 60, videoId: 'n0RcFlzGgF8',
+      cues: ['Lying down version \u2014 easier to relax into it','Also releases the glute which absorbs running impact','Breathe out as you pull the legs toward your chest']
+    }
+  ]
+};
+
+// SCHEDULE
+const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function getDayType(dayIndex) {
+  if (SKATE_DAYS.includes(dayIndex)) return 'skate';
+  if (RUN_DAYS.includes(dayIndex)) return 'run';
+  return 'rest';
+}
+
+function getRoutineForDay(dayType) {
+  if (dayType === 'skate') {
+    return [
+      { label: 'Daily Mobility', items: exercises.daily },
+      { label: 'Pre-Skate Warm-Up', items: exercises.preskate },
+      { label: 'Post-Skate Cool-Down', items: exercises.postskate }
+    ];
+  } else if (dayType === 'run') {
+    return [
+      { label: 'Daily Mobility', items: exercises.daily },
+      { label: 'Pre-Run Warm-Up', items: exercises.prerun },
+      { label: 'Post-Run Cool-Down', items: exercises.postrun }
+    ];
+  } else {
+    return [{ label: 'Daily Mobility', items: exercises.daily }];
+  }
+}
+
+function getTotalMinutes(dayType) {
+  if (dayType === 'skate') return '~35\u201340';
+  if (dayType === 'run') return '~30\u201335';
+  return '~12\u201315';
+}
+
+// STATE
+let completed = JSON.parse(localStorage.getItem('completed') || '{}');
+let openCard = null;
+let activeTimers = {};
+
+// RENDER
+function init() {
+  const now = new Date();
+  const dayIndex = now.getDay();
+  const dayType = getDayType(dayIndex);
+  document.getElementById('dateLabel').textContent =
+    now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const tagEl = document.getElementById('dayTagWrap');
+  const labels = { skate: '\ud83c\udfd2 Skate day', run: '\ud83c\udfc3 Run day', rest: '\u2726 Mobility day' };
+  const tagClass = { skate: 'skate', run: 'run', rest: 'rest' };
+  tagEl.innerHTML = '<span class="day-tag ' + tagClass[dayType] + '">' + labels[dayType] + '</span>';
+  renderToday(dayType, dayIndex);
+  renderWeek();
+}
+
+function renderToday(dayType, dayIndex) {
+  const todayKey = new Date().toDateString();
+  const sections = getRoutineForDay(dayType);
+  const totalExercises = sections.reduce((s, sec) => s + sec.items.length, 0);
+  const completedToday = sections.reduce((s, sec) =>
+    s + sec.items.filter(ex => completed[todayKey + ex.id]).length, 0);
+  let html = '<button class="start-routine-btn" onclick="scrollToFirst()">Begin Today\'s Routine \u2192</button>';
+  const pct = totalExercises > 0 ? Math.round((completedToday / totalExercises) * 100) : 0;
+  html += '<div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>';
+  html += '<p class="progress-label">' + completedToday + ' of ' + totalExercises + ' done \u00b7 ' + getTotalMinutes(dayType) + ' min total</p>';
+  sections.forEach(function(section) {
+    html += '<p class="section-label">' + section.label + '</p>';
+    section.items.forEach(function(ex, i) {
+      var key = todayKey + ex.id;
+      var isDone = !!completed[key];
+      html += buildExerciseCard(ex, i + 1, isDone, todayKey);
+    });
+  });
+  document.getElementById('todayContent').innerHTML = html;
+}
+
+function buildExerciseCard(ex, num, isDone, dayKey) {
+  var hasTimer = ex.seconds !== null;
+  var videoEmbed = 'https://www.youtube.com/embed/' + ex.videoId + '?rel=0&modestbranding=1';
+  var cues = ex.cues.map(function(c) { return '<li>' + c + '</li>'; }).join('');
+  var timerHtml = hasTimer ? '<div class="timer-section"><span class="timer-display" id="timer-' + ex.id + '">' + formatTime(ex.seconds) + '</span><button class="timer-btn start" onclick="toggleTimer(\'' + ex.id + '\', ' + ex.seconds + ')">Start</button><button class="timer-btn reset" onclick="resetTimer(\'' + ex.id + '\', ' + ex.seconds + ')">Reset</button></div>' : '';
+  return '<div class="exercise-card' + (isDone ? ' completed' : '') + '" id="card-' + ex.id + '"><div class="exercise-top" onclick="toggleCard(\'' + ex.id + '\')"><div class="exercise-num">' + (isDone ? '\u2713' : num) + '</div><div class="exercise-info"><div class="exercise-name">' + ex.name + '</div><div class="exercise-detail">' + ex.detail + '</div></div><span class="exercise-chevron">\u203a</span></div><div class="exercise-body" id="body-' + ex.id + '"><div class="video-container"><iframe src="' + videoEmbed + '" allowfullscreen loading="lazy"></iframe></div><ul class="cue-list">' + cues + '</ul>' + timerHtml + '<button class="done-btn' + (isDone ? ' marked' : '') + '" onclick="markDone(\'' + ex.id + '\', \'' + dayKey + '\')">' + (isDone ? '\u2713 Done' : 'Mark as done') + '</button></div></div>';
+}
+
+function renderWeek() {
+  var now = new Date();
+  var todayIndex = now.getDay();
+  var html = '';
+  for (var i = 0; i < 7; i++) {
+    var dayType = getDayType(i);
+    var isToday = i === todayIndex;
+    var badgeClass = { skate: 'badge-skate', run: 'badge-run', rest: 'badge-rest' };
+    var badgeLabel = { skate: '\ud83c\udfd2 Skate', run: '\ud83c\udfc3 Run', rest: 'Mobility only' };
+    var desc = { skate: 'Daily + Pre/Post skate \u00b7 ~35 min', run: 'Daily + Pre/Post run \u00b7 ~30 min', rest: 'Daily mobility \u00b7 ~12 min' };
+    html += '<div class="day-card' + (isToday ? ' today' : '') + '" onclick="showTab(\'today\')"><div class="day-card-left"><div class="day-name">' + dayNames[i] + (isToday ? ' <span style="font-family:DM Sans;font-size:11px;color:var(--accent);font-weight:500">Today</span>' : '') + '</div><div class="day-desc">' + desc[dayType] + '</div></div><span class="day-badge ' + badgeClass[dayType] + '">' + badgeLabel[dayType] + '</span></div>';
+  }
+  document.getElementById('weekGrid').innerHTML = html;
+}
+
+// INTERACTIONS
+function toggleCard(id) {
+  var card = document.getElementById('card-' + id);
+  var body = document.getElementById('body-' + id);
+  if (card.classList.contains('open')) {
+    card.classList.remove('open', 'active');
+    body.style.display = 'none';
+  } else {
+    if (openCard && openCard !== id) {
+      var prev = document.getElementById('card-' + openCard);
+      var prevBody = document.getElementById('body-' + openCard);
+      if (prev) { prev.classList.remove('open', 'active'); prevBody.style.display = 'none'; }
+    }
+    card.classList.add('open', 'active');
+    body.style.display = 'block';
+    openCard = id;
+    setTimeout(function() { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+  }
+}
+
+function markDone(exId, dayKey) {
+  var key = dayKey + exId;
+  completed[key] = !completed[key];
+  localStorage.setItem('completed', JSON.stringify(completed));
+  var dayIndex = new Date().getDay();
+  renderToday(getDayType(dayIndex), dayIndex);
+  setTimeout(function() {
+    var card = document.getElementById('card-' + exId);
+    if (card && !completed[key]) toggleCard(exId);
+  }, 50);
+}
+
+function scrollToFirst() {
+  var firstCard = document.querySelector('.exercise-card:not(.completed)');
+  if (firstCard) {
+    firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var id = firstCard.id.replace('card-', '');
+    if (!firstCard.classList.contains('open')) toggleCard(id);
+  }
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  var tabs = ['today', 'week', 'about'];
+  var idx = tabs.indexOf(tab);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+}
+
+// TIMER
+function toggleTimer(id, totalSeconds) {
+  if (!activeTimers[id]) {
+    activeTimers[id] = { remaining: totalSeconds, running: false };
+  }
+  var t = activeTimers[id];
+  if (t.running) {
+    clearInterval(t.interval);
+    t.running = false;
+    document.querySelector('[onclick="toggleTimer(\\\'' + id + '\\\', ' + totalSeconds + ')"]').textContent = 'Resume';
+  } else {
+    t.running = true;
+    document.querySelector('[onclick="toggleTimer(\\\'' + id + '\\\', ' + totalSeconds + ')"]').textContent = 'Pause';
+    t.interval = setInterval(function() {
+      t.remaining--;
+      var el = document.getElementById('timer-' + id);
+      if (el) el.textContent = formatTime(t.remaining);
+      if (t.remaining <= 0) {
+        clearInterval(t.interval);
+        t.running = false;
+        var btn = document.querySelector('[onclick="toggleTimer(\\\'' + id + '\\\', ' + totalSeconds + ')"]');
+        if (btn) btn.textContent = 'Done \u2713';
+        if (el) el.textContent = '0:00';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer(id, totalSeconds) {
+  if (activeTimers[id]) {
+    clearInterval(activeTimers[id].interval);
+    delete activeTimers[id];
+  }
+  var el = document.getElementById('timer-' + id);
+  if (el) el.textContent = formatTime(totalSeconds);
+  var btn = document.querySelector('[onclick="toggleTimer(\\\'' + id + '\\\', ' + totalSeconds + ')"]');
+  if (btn) btn.textContent = 'Start';
+}
+
+function formatTime(s) {
+  var m = Math.floor(s / 60);
+  var sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+init();
+</script>
+</body>
 </html>
